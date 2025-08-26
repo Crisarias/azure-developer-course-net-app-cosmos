@@ -1,0 +1,52 @@
+@page "/upsert"
+@page "/upsert/{id}"
+@inject IEngineerService EngineerService
+@inject NavigationManager NavManager
+@rendermode InteractiveServer
+
+
+<h3>Upsert Engineer</h3>
+<EditForm Model="@engineer">
+    <DataAnnotationsValidator />
+   <div class="form-group row p-2">
+        <input type="hidden" @bind-value="engineer.id" />
+        <div class="col-md-6">
+            <input type="text" class="form-control" @bind-value="engineer.Name"  placeholder="Name"/>
+        </div>
+        <div class="col-md-6">
+            <input type="text" class="form-control" @bind-value="engineer.Country" placeholder="Country"/>
+        </div>
+    </div>
+    <div class="form-group row p-2">
+        <div class="col-md-6">
+            <input type="text" class="form-control" @bind-value="engineer.Speciality" placeholder="Speciality"/>
+        </div>
+    </div>
+    <div class="form-group row p-2">
+        <div class="text-center">
+            <button type="button" class="btn btn-primary" @onclick="async () => await SaveEngineer()">Save</button>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    Engineer engineer = new ();
+
+    [Parameter]
+    public string? id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrEmpty(id)) {
+            engineer = await EngineerService.GetEngineerDetailsById(id, id);
+        }
+            
+    }
+
+    private async Task SaveEngineer()
+    {
+        Console.WriteLine($"Saving Engineer: {engineer.Name}, {engineer.Country}, {engineer.Speciality}");
+        await EngineerService.UpsertEngineer(engineer);
+        NavManager.NavigateTo("/");
+    }
+}
